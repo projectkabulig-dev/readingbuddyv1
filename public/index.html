@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f0f4ff;--card:#fff;--primary:#4f6df5;--primary-dark:#3a53c0;
+  --accent:#ff6b6b;--accent2:#ffa94d;--accent3:#51cf66;--accent4:#845ef7;
+  --text:#2d3436;--text-light:#636e72;--text-white:#fff;
+  --shadow:0 4px 24px rgba(79,109,245,.12);--radius:16px;
+  --celebrate:#51cf66;--encourage:#ffa94d;--hint:#845ef7;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3{font-family:'Fredoka One',cursive;font-weight:400}
+button{font-family:'Nunito',sans-serif;cursor:pointer;border:none;border-radius:12px;font-weight:700;transition:all .2s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input,select,textarea{font-family:'Nunito',sans-serif;border:2px solid #dfe6e9;border-radius:12px;padding:10px 14px;font-size:15px;outline:none;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+
+/* ── NAV ── */
+.navbar{background:linear-gradient(135deg,#4f6df5,#6c5ce7);padding:12px 20px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.18);flex-wrap:wrap}
+.navbar h1{color:var(--text-white);font-size:20px;flex:1;min-width:150px}
+.nav-pills{display:flex;gap:4px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,.15);color:#fff;padding:8px 14px;font-size:13px;border-radius:20px}
+.nav-btn:hover{background:rgba(255,255,255,.28)}
+.nav-btn.active{background:#fff;color:var(--primary)}
+.mascot-icon{font-size:26px}
+
+/* ── VIEWS ── */
+.view{display:none;max-width:960px;margin:0 auto;padding:20px}
+.view.active{display:block}
+
+/* ── WELCOME ── */
+.welcome-card{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:24px;padding:40px 24px;text-align:center;color:#fff;margin-bottom:24px;box-shadow:0 8px 32px rgba(102,126,234,.3)}
+.welcome-card h2{font-size:32px;margin-bottom:8px}
+.welcome-card p{font-size:17px;opacity:.9;margin-bottom:24px}
+.welcome-mascot{font-size:72px;display:block;margin-bottom:12px;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.form-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.form-row input,.form-row select{width:200px;text-align:center;font-size:16px}
+.btn-start{background:var(--accent2);color:#fff;padding:14px 36px;font-size:18px;border-radius:50px;margin-top:16px;box-shadow:0 4px 16px rgba(255,169,77,.4)}
+.btn-start:hover{background:#e8950a;transform:translateY(-2px)}
+
+/* ── LEVEL CARDS ── */
+.level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin:20px 0}
+.level-card{background:var(--card);border-radius:var(--radius);padding:20px 16px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:all .25s;border:3px solid transparent}
+.level-card:hover{transform:translateY(-4px);border-color:var(--primary)}
+.level-card .level-emoji{font-size:36px;display:block;margin-bottom:6px}
+.level-card h3{font-size:15px;color:var(--primary)}
+.level-card .mastery-bar{height:8px;background:#dfe6e9;border-radius:4px;margin-top:10px;overflow:hidden}
+.level-card .mastery-fill{height:100%;border-radius:4px;transition:width .5s}
+.level-card .mastery-pct{font-size:12px;color:var(--text-light);margin-top:4px}
+
+/* ── PRACTICE VIEW ── */
+.practice-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.practice-header h2{flex:1;font-size:22px;color:var(--primary)}
+.btn-back{background:#dfe6e9;color:var(--text);padding:10px 20px;font-size:14px}
+.btn-back:hover{background:#b2bec3}
+.target-card{background:var(--card);border-radius:var(--radius);padding:32px 24px;text-align:center;box-shadow:var(--shadow);margin-bottom:16px;position:relative}
+.target-text{font-size:28px;font-weight:800;line-height:1.6;color:var(--text);min-height:60px}
+.target-text.paragraph-text{font-size:19px;text-align:left;line-height:1.8}
+.item-counter{position:absolute;top:12px;right:16px;font-size:13px;color:var(--text-light)}
+.item-info{font-size:12px;color:var(--text-light);margin-top:8px}
+
+.controls-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.btn-action{padding:12px 24px;font-size:14px;border-radius:50px;color:#fff;display:flex;align-items:center;gap:8px}
+.btn-model{background:var(--accent4)}
+.btn-model:hover{background:#6c3fd1}
+.btn-listen{background:var(--accent);min-width:150px;justify-content:center}
+.btn-listen:hover{background:#e05555}
+.btn-listen.listening{background:var(--accent3);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(81,207,102,.4)}50%{box-shadow:0 0 0 12px rgba(81,207,102,0)}}
+.btn-next{background:var(--primary)}
+.btn-next:hover{background:var(--primary-dark)}
+.btn-skip{background:#b2bec3;color:var(--text)}
+
+/* ── TRANSCRIPT ── */
+.transcript-panel{background:var(--card);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.transcript-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-light);margin-bottom:4px}
+.transcript-text{font-size:17px;font-weight:600;min-height:24px;color:var(--primary)}
+.transcript-interim{color:var(--text-light);font-style:italic}
+
+/* ── AI FEEDBACK ── */
+.feedback-panel{border-radius:var(--radius);padding:20px;margin-bottom:16px;display:none;animation:slideUp .3s}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.feedback-panel.celebrate{background:linear-gradient(135deg,#d4fc79,#96e6a1);color:#1a5c1a}
+.feedback-panel.encourage{background:linear-gradient(135deg,#ffecd2,#fcb69f);color:#8b4513}
+.feedback-panel.hint{background:linear-gradient(135deg,#e0c3fc,#8ec5fc);color:#4a148c}
+.feedback-panel.neutral{background:#f1f3f5;color:var(--text)}
+.feedback-emoji{font-size:28px;margin-bottom:6px}
+.feedback-text{font-size:15px;font-weight:600;line-height:1.5}
+
+/* ── COMPREHENSION ── */
+.comp-question{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:12px}
+.comp-question h3{font-size:15px;color:var(--primary);margin-bottom:10px}
+.comp-answer-input{width:100%;margin-bottom:10px}
+.btn-check{background:var(--accent3);color:#fff;padding:10px 24px;font-size:14px}
+.comp-result{margin-top:8px;padding:8px 12px;border-radius:8px;font-weight:600;font-size:14px}
+.comp-result.correct-ans{background:#d4fc79;color:#1a5c1a}
+.comp-result.wrong-ans{background:#ffe0e0;color:#c0392b}
+
+/* ── PROGRESS ── */
+.progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:20px 0}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);text-align:center}
+.stat-value{font-size:32px;font-family:'Fredoka One',cursive;color:var(--primary)}
+.stat-label{font-size:13px;color:var(--text-light);margin-top:4px}
+
+/* ── SECTIONS (shared upload/generate) ── */
+.section-card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.section-card h3{color:var(--primary);margin-bottom:16px;font-size:18px}
+.form-col{display:flex;flex-direction:column;gap:12px}
+.form-col label{font-weight:700;font-size:14px;color:var(--text-light)}
+.form-col select,.form-col input,.form-col textarea{width:100%}
+.form-col textarea{min-height:100px;resize:vertical}
+.form-inline{display:flex;gap:12px;flex-wrap:wrap}
+.form-inline>*{flex:1;min-width:140px}
+.btn-primary{background:var(--primary);color:#fff;padding:12px 24px;font-size:15px;align-self:flex-start}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-accent{background:var(--accent4);color:#fff;padding:12px 24px;font-size:15px;align-self:flex-start}
+.btn-accent:hover{background:#6c3fd1}
+.bulk-info{font-size:13px;color:var(--text-light);line-height:1.6;margin-top:4px}
+
+/* ── AI GENERATOR ── */
+.gen-preview{margin-top:16px;border:2px dashed #dfe6e9;border-radius:14px;padding:16px;display:none}
+.gen-preview h4{color:var(--primary);margin-bottom:10px;font-family:'Fredoka One',cursive;font-weight:400}
+.gen-item{background:#f8f9ff;border-radius:10px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px}
+.gen-item .gen-check{width:20px;height:20px;accent-color:var(--primary);margin-top:2px;flex-shrink:0}
+.gen-item .gen-text{flex:1;font-size:14px;line-height:1.5}
+.gen-item .gen-tag{font-size:11px;color:var(--text-light);background:#e9ecef;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.gen-actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── UPLOADED LIST ── */
+.uploaded-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8f9fa;border-radius:12px;margin-bottom:8px}
+.uploaded-item .up-text{flex:1;font-size:14px;font-weight:600}
+.uploaded-item .up-level{font-size:11px;color:var(--text-light);background:#e9ecef;padding:2px 10px;border-radius:20px}
+.uploaded-item .up-source{font-size:11px;color:var(--accent4);background:#f3f0ff;padding:2px 8px;border-radius:20px}
+.uploaded-item .btn-del{background:var(--accent);color:#fff;padding:6px 12px;font-size:12px;border-radius:8px}
+
+/* ── TEACHER TABLE ── */
+.teacher-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.teacher-table th{background:var(--primary);color:#fff;padding:12px 14px;font-size:12px;text-align:left;white-space:nowrap}
+.teacher-table td{padding:10px 14px;border-bottom:1px solid #f1f3f5;font-size:13px}
+.teacher-table tr:hover td{background:#f8f9ff}
+.mini-bar{display:inline-block;height:8px;border-radius:4px;margin-right:4px;vertical-align:middle}
+.teacher-table-wrap{overflow-x:auto}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:80px;right:20px;background:#2d3436;color:#fff;padding:14px 24px;border-radius:12px;font-weight:600;z-index:999;animation:slideIn .3s;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.toast.success{background:var(--accent3)}
+.toast.error{background:var(--accent)}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .welcome-card{padding:24px 16px}
+  .welcome-card h2{font-size:24px}
+  .target-text{font-size:22px}
+  .form-row input,.form-row select{width:100%}
+  .controls-row{flex-direction:column}
+  .btn-action{width:100%;justify-content:center}
+  .navbar h1{font-size:16px}
+  .form-inline{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════ NAVBAR ════════ -->
+<nav class="navbar">
+  <span class="mascot-icon">📖</span>
+  <h1>Reading Buddy</h1>
+  <div class="nav-pills">
+    <button class="nav-btn active" data-view="welcome" onclick="showView('welcome')">🏠 Home</button>
+    <button class="nav-btn" data-view="generate" onclick="showView('generate')">🤖 AI Generate</button>
+    <button class="nav-btn" data-view="upload" onclick="showView('upload')">📤 Upload</button>
+    <button class="nav-btn" data-view="teacher" onclick="showView('teacher')">📊 Teacher</button>
+  </div>
+</nav>
+
+<!-- ════════ WELCOME VIEW ════════ -->
+<div id="v-welcome" class="view active">
+  <div class="welcome-card">
+    <span class="welcome-mascot">📚</span>
+    <h2>Welcome to Reading Buddy!</h2>
+    <p>Your fun and friendly AI-powered reading tutor</p>
+    <div class="form-row">
+      <input id="inp-name" type="text" placeholder="Your name" maxlength="50">
+      <select id="inp-grade">
+        <option value="">Grade</option>
+        <option value="1">Grade 1</option><option value="2">Grade 2</option>
+        <option value="3" selected>Grade 3</option><option value="4">Grade 4</option>
+        <option value="5">Grade 5</option><option value="6">Grade 6</option>
+      </select>
+    </div>
+    <button class="btn-start" onclick="startSession()">🚀 Start Reading!</button>
+  </div>
+</div>
+
+<!-- ════════ DASHBOARD VIEW ════════ -->
+<div id="v-dashboard" class="view">
+  <h2 style="margin-bottom:4px">Hi, <span id="dash-name">Learner</span>! 👋</h2>
+  <p style="color:var(--text-light);margin-bottom:16px">Pick a level or try the recommended one!</p>
+  <div id="dash-rec" style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:20px;cursor:pointer;display:flex;align-items:center;gap:12px" onclick="startRecommended()">
+    <span style="font-size:28px">⭐</span>
+    <div><strong>Recommended:</strong> <span id="rec-level">word</span></div>
+  </div>
+  <div class="level-grid" id="level-grid"></div>
+</div>
+
+<!-- ════════ PRACTICE VIEW ════════ -->
+<div id="v-practice" class="view">
+  <div class="practice-header">
+    <button class="btn-back" onclick="showView('dashboard')">← Back</button>
+    <h2 id="practice-title">Word Reading</h2>
+  </div>
+  <div class="target-card">
+    <div class="item-counter"><span id="item-idx">1</span> / <span id="item-total">10</span></div>
+    <div class="target-text" id="target-text"></div>
+    <div class="item-info" id="item-info"></div>
+  </div>
+  <div class="transcript-panel">
+    <div class="transcript-label">🎤 What Reading Buddy hears:</div>
+    <div class="transcript-text" id="transcript-text">—</div>
+  </div>
+  <div class="controls-row">
+    <button class="btn-action btn-model" onclick="speakTarget()">🔊 Model</button>
+    <button class="btn-action btn-listen" id="btn-listen" onclick="toggleListen()">🎙️ Listen</button>
+    <button class="btn-action btn-next" onclick="nextItem()">Next ➜</button>
+    <button class="btn-action btn-skip" onclick="skipItem()">Skip</button>
+  </div>
+  <div class="feedback-panel" id="feedback-panel">
+    <div class="feedback-emoji" id="feedback-emoji"></div>
+    <div class="feedback-text" id="feedback-text"></div>
+  </div>
+  <div id="comp-questions" style="display:none"></div>
+</div>
+
+<!-- ════════ PROGRESS VIEW ════════ -->
+<div id="v-progress" class="view">
+  <div class="practice-header">
+    <button class="btn-back" onclick="showView('dashboard')">← Back</button>
+    <h2>📊 Your Progress</h2>
+  </div>
+  <div class="progress-grid" id="progress-grid"></div>
+</div>
+
+<!-- ════════ AI GENERATE VIEW ════════ -->
+<div id="v-generate" class="view">
+  <h2 style="margin-bottom:6px;color:var(--primary)">🤖 AI Content Generator</h2>
+  <p style="color:var(--text-light);margin-bottom:20px">Let AI create reading materials for your learners. Review, edit, then save to the bank.</p>
+
+  <div class="section-card">
+    <h3>⚙️ Generator Settings</h3>
+    <div class="form-col">
+      <div class="form-inline">
+        <div>
+          <label>Reading Level</label>
+          <select id="gen-level">
+            <option value="word">🔤 Word</option><option value="phrase">📝 Phrase</option>
+            <option value="sentence">📃 Sentence</option><option value="paragraph">📖 Paragraph</option>
+            <option value="comprehension">🧠 Comprehension</option>
+          </select>
+        </div>
+        <div>
+          <label>Grade Level</label>
+          <select id="gen-grade">
+            <option value="1">Grade 1</option><option value="2">Grade 2</option>
+            <option value="3" selected>Grade 3</option><option value="4">Grade 4</option>
+            <option value="5">Grade 5</option><option value="6">Grade 6</option>
+          </select>
+        </div>
+        <div>
+          <label>How many?</label>
+          <select id="gen-count">
+            <option value="3">3 items</option><option value="5" selected>5 items</option>
+            <option value="10">10 items</option><option value="15">15 items</option>
+            <option value="20">20 items</option>
+          </select>
+        </div>
+      </div>
+      <label>Topic / Theme</label>
+      <input id="gen-topic" type="text" placeholder="e.g. animals, family, environment, Philippine culture, school life...">
+      <div class="form-inline">
+        <div>
+          <label>Language</label>
+          <select id="gen-lang">
+            <option value="English" selected>English</option>
+            <option value="Filipino">Filipino</option>
+            <option value="Mother Tongue (local dialect)">Mother Tongue</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-accent" id="btn-generate" onclick="generateContent()">🤖 Generate Reading Materials</button>
+    </div>
+
+    <!-- Preview area -->
+    <div class="gen-preview" id="gen-preview">
+      <h4>📋 Generated Items — Review & Select</h4>
+      <div id="gen-items"></div>
+      <div class="gen-actions">
+        <button class="btn-primary" onclick="saveGenerated()">💾 Save Selected to Bank</button>
+        <button class="btn-back" onclick="document.getElementById('gen-preview').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ UPLOAD VIEW ════════ -->
+<div id="v-upload" class="view">
+  <h2 style="margin-bottom:6px;color:var(--primary)">📤 Upload Reading Materials</h2>
+  <p style="color:var(--text-light);margin-bottom:20px">Manually add your own reading items to the content bank.</p>
+
+  <div class="section-card">
+    <h3>📝 Add Single Item</h3>
+    <div class="form-col">
+      <label>Reading Level</label>
+      <select id="up-level" onchange="document.getElementById('up-comp-fields').style.display=this.value==='comprehension'?'block':'none'">
+        <option value="word">Word</option><option value="phrase">Phrase</option>
+        <option value="sentence">Sentence</option><option value="paragraph">Paragraph</option>
+        <option value="comprehension">Comprehension</option>
+      </select>
+      <label>Text / Passage</label>
+      <textarea id="up-text" placeholder="Type or paste the reading material here..."></textarea>
+      <div class="form-inline">
+        <div><label>Skill Tag <span style="font-weight:400;color:#aaa">(optional)</span></label>
+        <input id="up-skill" type="text" placeholder="e.g. CVC, narrative"></div>
+        <div><label>Topic <span style="font-weight:400;color:#aaa">(optional)</span></label>
+        <input id="up-topic" type="text" placeholder="e.g. animals, family"></div>
+      </div>
+      <div id="up-comp-fields" style="display:none">
+        <label>Comprehension Questions (JSON)</label>
+        <textarea id="up-questions" placeholder='[{"q":"Question?","a":"Answer","type":"literal"}]' style="min-height:80px;font-size:13px"></textarea>
+      </div>
+      <button class="btn-primary" onclick="uploadSingle()">📤 Upload Item</button>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3>📋 Bulk Upload (Paste Text)</h3>
+    <div class="form-col">
+      <div class="form-inline">
+        <div><label>Level</label>
+        <select id="up-bulk-level">
+          <option value="word">Word</option><option value="phrase">Phrase</option>
+          <option value="sentence">Sentence</option><option value="paragraph">Paragraph</option>
+        </select></div>
+      </div>
+      <label>Paste items — one per line</label>
+      <textarea id="up-bulk-text" placeholder="cat&#10;dog&#10;sun&#10;fish&#10;..." style="min-height:120px"></textarea>
+      <p class="bulk-info">💡 Words/phrases/sentences: one per line. Paragraphs: separate with blank line.</p>
+      <button class="btn-primary" onclick="uploadBulk()">📤 Upload All</button>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3>📦 All Uploaded Materials</h3>
+    <div id="uploaded-list"><p style="color:var(--text-light)">Loading...</p></div>
+  </div>
+</div>
+
+<!-- ════════ TEACHER VIEW ════════ -->
+<div id="v-teacher" class="view">
+  <h2 style="margin-bottom:16px;color:var(--primary)">📊 Teacher Dashboard</h2>
+  <div class="teacher-table-wrap" id="teacher-content"><p style="color:var(--text-light)">Loading learner data...</p></div>
+</div>
+
+<!-- ════════ SCRIPTS ════════ -->
+<script>
+/* ══════════════════════════ STATE ══════════════════════════ */
+let session=null,learner=null,currentLevel='',currentItems=[],currentIdx=0,masteryData={};
+let recognition=null,isListening=false,lastSpoken='',startTime=0;
+let generatedItems=[]; // holds AI-generated items for review
+
+const API='';
+const emojis={celebrate:'🎉',encourage:'💪',hint:'💡',neutral:'📖'};
+const levelEmojis={word:'🔤',phrase:'📝',sentence:'📃',paragraph:'📖',comprehension:'🧠'};
+const levelNames={word:'Word Reading',phrase:'Phrase Reading',sentence:'Sentence Reading',paragraph:'Paragraph Reading',comprehension:'Comprehension'};
+const levelColors={word:'#4f6df5',phrase:'#845ef7',sentence:'#ff6b6b',paragraph:'#ffa94d',comprehension:'#51cf66'};
+
+/* ══════════════════════════ TOAST ══════════════════════════ */
+function toast(msg,type='success'){
+  const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+/* ══════════════════════════ VIEWS ══════════════════════════ */
+function showView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.nav-btn[data-view="${v}"]`)?.classList.add('active');
+  if(v==='dashboard')document.querySelector('.nav-btn[data-view="welcome"]')?.classList.add('active');
+  if(v==='practice'||v==='progress')document.querySelector('.nav-btn[data-view="welcome"]')?.classList.add('active');
+  if(v==='upload')loadUploads();
+  if(v==='teacher')loadTeacher();
+  if(v==='progress'&&learner)loadProgress();
+}
+
+/* ══════════════════════════ SESSION ══════════════════════════ */
+async function startSession(){
+  const name=document.getElementById('inp-name').value.trim()||'Learner';
+  const grade=document.getElementById('inp-grade').value||'3';
+  try{
+    const r=await fetch(API+'/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,grade})});
+    const d=await r.json();
+    session=d;learner=d.learner;
+    document.getElementById('dash-name').textContent=learner.name;
+    await refreshMastery();
+    showView('dashboard');
+    toast('Welcome, '+learner.name+'! 📖');
+  }catch(e){toast('Could not start session: '+e.message,'error')}
+}
+
+async function refreshMastery(){
+  if(!learner)return;
+  try{
+    const r=await fetch(API+'/api/progress/'+learner.id);
+    const d=await r.json();
+    masteryData=d.mastery||{};
+    const recLv=d.recommendation||'word';
+    document.getElementById('rec-level').textContent=levelNames[recLv]||recLv;
+    document.getElementById('dash-rec').onclick=()=>startLevel(recLv);
+    renderLevelGrid();
+  }catch{}
+}
+
+function renderLevelGrid(){
+  const g=document.getElementById('level-grid');g.innerHTML='';
+  for(const lv of ['word','phrase','sentence','paragraph','comprehension']){
+    const pct=Math.round((masteryData[lv]||0.5)*100);
+    g.innerHTML+=`<div class="level-card" onclick="startLevel('${lv}')">
+      <span class="level-emoji">${levelEmojis[lv]}</span>
+      <h3>${levelNames[lv]}</h3>
+      <div class="mastery-bar"><div class="mastery-fill" style="width:${pct}%;background:${levelColors[lv]}"></div></div>
+      <div class="mastery-pct">${pct}% mastery</div>
+    </div>`;
+  }
+  g.innerHTML+=`<div class="level-card" onclick="showView('progress')" style="border:2px dashed var(--primary)">
+    <span class="level-emoji">📊</span><h3>My Progress</h3>
+    <p style="font-size:13px;color:var(--text-light);margin-top:6px">View your stats</p>
+  </div>`;
+}
+
+function startRecommended(){
+  const txt=document.getElementById('rec-level').textContent;
+  const lv=Object.entries(levelNames).find(([k,v])=>v===txt);
+  startLevel(lv?lv[0]:'word');
+}
+
+/* ══════════════════════════ PRACTICE ══════════════════════════ */
+async function startLevel(lv){
+  currentLevel=lv;
+  document.getElementById('practice-title').textContent=levelNames[lv];
+  try{
+    const r=await fetch(API+'/api/items/'+lv);
+    const d=await r.json();
+    currentItems=shuffle(d.items||[]).slice(0,10);
+    currentIdx=0;
+    document.getElementById('comp-questions').style.display='none';
+    showItem();showView('practice');
+  }catch(e){toast('Failed to load items','error')}
+}
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+function showItem(){
+  if(currentIdx>=currentItems.length){finishLevel();return}
+  const item=currentItems[currentIdx];
+  const tt=document.getElementById('target-text');
+  tt.textContent=item.text;
+  tt.className='target-text'+(['paragraph','comprehension'].includes(currentLevel)?' paragraph-text':'');
+  document.getElementById('item-idx').textContent=currentIdx+1;
+  document.getElementById('item-total').textContent=currentItems.length;
+  document.getElementById('transcript-text').textContent='—';
+  document.getElementById('feedback-panel').style.display='none';
+  document.getElementById('comp-questions').style.display='none';
+  const info=[];
+  if(item.phonics)info.push(item.phonics);
+  if(item.skill&&item.skill!=='uploaded')info.push(item.skill);
+  if(item.source==='upload')info.push('📤 uploaded');
+  document.getElementById('item-info').textContent=info.join(' · ');
+  lastSpoken='';startTime=Date.now();
+}
+
+/* ══════════════════════════ SPEECH ══════════════════════════ */
+function speakTarget(){
+  const u=new SpeechSynthesisUtterance(currentItems[currentIdx]?.text||'');
+  u.rate=0.85;u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+function toggleListen(){
+  if(isListening){stopListen();return}
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    toast('Speech recognition not supported. Use Chrome.','error');return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR();
+  recognition.continuous=currentLevel!=='word';
+  recognition.interimResults=true;recognition.lang='en-US';
+  recognition.onresult=e=>{
+    let interim='',final='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)final+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    if(final)lastSpoken=(lastSpoken+' '+final).trim();
+    document.getElementById('transcript-text').innerHTML=
+      (lastSpoken?`<span>${esc(lastSpoken)}</span> `:'')+
+      (interim?`<span class="transcript-interim">${esc(interim)}</span>`:'');
+  };
+  recognition.onerror=()=>stopListen();
+  recognition.onend=()=>{stopListen();if(lastSpoken)evaluateAttempt()};
+  recognition.start();isListening=true;
+  document.getElementById('btn-listen').classList.add('listening');
+  document.getElementById('btn-listen').innerHTML='⏹️ Stop';
+}
+
+function stopListen(){
+  isListening=false;
+  document.getElementById('btn-listen').classList.remove('listening');
+  document.getElementById('btn-listen').innerHTML='🎙️ Listen';
+  try{recognition?.stop()}catch{}
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* ══════════════════════════ EVALUATE ══════════════════════════ */
+async function evaluateAttempt(){
+  const item=currentItems[currentIdx];if(!item)return;
+  const target=item.text.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim();
+  const spoken=lastSpoken.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim();
+  const tw=target.split(/\s+/),sw=spoken.split(/\s+/).filter(Boolean);
+  let matches=0;tw.forEach(w=>{if(sw.includes(w))matches++});
+  const accuracy=tw.length?matches/tw.length:0;
+  const elapsed=(Date.now()-startTime)/1000;
+  const wcpm=elapsed>0?Math.round(sw.length/(elapsed/60)):0;
+  const fluency=Math.min(1,wcpm/(currentLevel==='word'?30:currentLevel==='phrase'?50:80));
+  const correct=accuracy>=0.8;
+
+  if(session){
+    try{await fetch(API+'/api/attempt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      sessionId:session.id,level:currentLevel,itemId:item.id,target:item.text,spoken:lastSpoken,correct,
+      accuracy:Math.round(accuracy*100)/100,fluency:Math.round(fluency*100)/100,wcpm,
+      details:{substitutions:tw.filter(w=>!sw.includes(w)),elapsed}
+    })})}catch{}
+  }
+
+  const fb=await getAIFeedback({level:currentLevel,target:item.text,spoken:lastSpoken,correct,accuracy,phonics:item.phonics||'',skill:item.skill||''});
+  showFeedback(fb);
+  const u=new SpeechSynthesisUtterance(fb.speech||fb.reply);u.rate=0.9;u.lang='en-US';
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  if(currentLevel==='comprehension'&&item.questions?.length)showComprehensionQuestions(item);
+}
+
+async function getAIFeedback(data){
+  try{const r=await fetch(API+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return await r.json()}
+  catch{return data.correct?{reply:'Great job!',speech:'Great job!',emotion:'celebrate'}:{reply:'Good try!',speech:'Good try!',emotion:'encourage'}}
+}
+
+function showFeedback(fb){
+  const p=document.getElementById('feedback-panel');
+  p.className='feedback-panel '+(fb.emotion||'neutral');
+  document.getElementById('feedback-emoji').textContent=emojis[fb.emotion]||'📖';
+  document.getElementById('feedback-text').textContent=fb.reply||'';
+  p.style.display='block';
+}
+
+/* ══════════════════════════ COMPREHENSION ══════════════════════════ */
+function showComprehensionQuestions(item){
+  const c=document.getElementById('comp-questions');c.style.display='block';
+  c.innerHTML='<h3 style="color:var(--primary);margin-bottom:12px;font-family:Fredoka One,cursive;font-weight:400">📝 Comprehension Check</h3>';
+  (item.questions||[]).forEach((q,i)=>{
+    c.innerHTML+=`<div class="comp-question" id="cq-${i}">
+      <h3>${q.type==='literal'?'📗':q.type==='inferential'?'📙':'📕'} ${esc(q.q)}</h3>
+      <input class="comp-answer-input" id="cqa-${i}" placeholder="Type your answer...">
+      <button class="btn-check" onclick="checkComp(${i})">Check ✓</button>
+      <div class="comp-result" id="cqr-${i}" style="display:none"></div>
+    </div>`;
+  });
+}
+
+async function checkComp(i){
+  const item=currentItems[currentIdx];const q=item.questions[i];
+  const ans=document.getElementById('cqa-'+i).value.trim();if(!ans)return;
+  const correct=ans.toLowerCase().includes(q.a.toLowerCase().split(' ')[0]);
+  const rd=document.getElementById('cqr-'+i);rd.style.display='block';
+  rd.className='comp-result '+(correct?'correct-ans':'wrong-ans');
+  rd.textContent=correct?'✅ Correct!':'❌ The answer is: '+q.a;
+  if(session){try{await fetch(API+'/api/comprehension',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    sessionId:session.id,itemId:item.id,type:q.type,correct,answer:ans
+  })})}catch{}}
+}
+
+/* ══════════════════════════ NAV ══════════════════════════ */
+function nextItem(){currentIdx++;lastSpoken='';showItem()}
+function skipItem(){nextItem()}
+async function finishLevel(){
+  await refreshMastery();showView('dashboard');
+  const u=new SpeechSynthesisUtterance('Great work! You finished the level.');u.rate=0.9;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  toast('Level complete! 🎉');
+}
+
+/* ══════════════════════════ PROGRESS ══════════════════════════ */
+async function loadProgress(){
+  if(!learner)return;
+  try{
+    const r=await fetch(API+'/api/progress/'+learner.id);const d=await r.json();
+    const g=document.getElementById('progress-grid');g.innerHTML='';
+    const total=d.stats.reduce((s,x)=>s+x.n,0);
+    g.innerHTML+=`<div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total Attempts</div></div>`;
+    for(const st of d.stats||[]){
+      g.innerHTML+=`<div class="stat-card">
+        <div style="font-size:20px;margin-bottom:4px">${levelEmojis[st.level]||'📖'}</div>
+        <div class="stat-value" style="font-size:28px">${Math.round(st.accuracy*100)}%</div>
+        <div class="stat-label">${levelNames[st.level]} Accuracy</div>
+        <div style="margin-top:6px;font-size:13px;color:var(--text-light)">${st.n} attempts · ${st.wcpm} WCPM</div>
+      </div>`;
+    }
+  }catch{}
+}
+
+/* ══════════════════════════ AI GENERATE ══════════════════════════ */
+async function generateContent(){
+  const btn=document.getElementById('btn-generate');
+  const level=document.getElementById('gen-level').value;
+  const grade=document.getElementById('gen-grade').value;
+  const count=document.getElementById('gen-count').value;
+  const topic=document.getElementById('gen-topic').value.trim()||'everyday life';
+  const language=document.getElementById('gen-lang').value;
+
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Generating...';
+
+  try{
+    const r=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level,grade,count,topic,language})});
+    const d=await r.json();
+    if(d.error){toast(d.error,'error');return}
+    generatedItems=d.items||[];
+    renderGeneratedPreview(level);
+    toast('Generated '+generatedItems.length+' items!');
+  }catch(e){toast('Generation failed: '+e.message,'error')}
+  finally{btn.disabled=false;btn.innerHTML='🤖 Generate Reading Materials'}
+}
+
+function renderGeneratedPreview(level){
+  const preview=document.getElementById('gen-preview');
+  const container=document.getElementById('gen-items');
+  preview.style.display='block';container.innerHTML='';
+
+  generatedItems.forEach((item,i)=>{
+    const text=item.text||'';
+    const tags=[];
+    if(item.phonics)tags.push(item.phonics);
+    if(item.skill)tags.push(item.skill);
+    if(item.topic)tags.push(item.topic);
+    const qCount=item.questions?.length||0;
+    if(qCount)tags.push(qCount+' questions');
+
+    container.innerHTML+=`<div class="gen-item">
+      <input type="checkbox" class="gen-check" id="gen-chk-${i}" checked>
+      <div class="gen-text">${esc(text)}</div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        ${tags.map(t=>`<span class="gen-tag">${esc(t)}</span>`).join('')}
+      </div>
+    </div>`;
+  });
+}
+
+async function saveGenerated(){
+  const level=document.getElementById('gen-level').value;
+  const selected=generatedItems.filter((_,i)=>document.getElementById('gen-chk-'+i)?.checked);
+  if(!selected.length){toast('No items selected.','error');return}
+
+  try{
+    const r=await fetch(API+'/api/upload-material',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      level,items:selected,uploadedBy:'ai-generator'
+    })});
+    const d=await r.json();
+    if(d.saved){
+      toast('Saved '+d.count+' items to the '+levelNames[level]+' bank! ✅');
+      document.getElementById('gen-preview').style.display='none';
+      generatedItems=[];
+    }
+  }catch(e){toast('Save failed: '+e.message,'error')}
+}
+
+/* ══════════════════════════ UPLOAD ══════════════════════════ */
+async function uploadSingle(){
+  const level=document.getElementById('up-level').value;
+  const text=document.getElementById('up-text').value.trim();
+  if(!text){toast('Please enter the reading text.','error');return}
+  const item={text,skill:document.getElementById('up-skill').value,topic:document.getElementById('up-topic').value};
+  if(level==='comprehension'){try{item.questions=JSON.parse(document.getElementById('up-questions').value||'[]')}catch{item.questions=[]}}
+  try{
+    const r=await fetch(API+'/api/upload-material',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level,items:[item]})});
+    const d=await r.json();
+    if(d.saved){toast('Uploaded '+d.count+' item!');document.getElementById('up-text').value='';document.getElementById('up-skill').value='';document.getElementById('up-topic').value='';document.getElementById('up-questions').value='';loadUploads()}
+  }catch(e){toast('Upload failed','error')}
+}
+
+async function uploadBulk(){
+  const level=document.getElementById('up-bulk-level').value;
+  const raw=document.getElementById('up-bulk-text').value.trim();
+  if(!raw){toast('Please paste the reading items.','error');return}
+  let items;
+  if(level==='paragraph')items=raw.split(/\n\s*\n/).filter(Boolean).map(t=>({text:t.trim()}));
+  else items=raw.split('\n').filter(l=>l.trim()).map(t=>({text:t.trim()}));
+  try{
+    const r=await fetch(API+'/api/upload-material',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level,items})});
+    const d=await r.json();
+    if(d.saved){toast('Uploaded '+d.count+' items!');document.getElementById('up-bulk-text').value='';loadUploads()}
+  }catch(e){toast('Upload failed','error')}
+}
+
+async function loadUploads(){
+  try{
+    const r=await fetch(API+'/api/uploads');const d=await r.json();
+    const list=document.getElementById('uploaded-list');
+    if(!d.uploads?.length){list.innerHTML='<p style="color:var(--text-light)">No uploaded materials yet.</p>';return}
+    list.innerHTML=d.uploads.map(u=>`<div class="uploaded-item">
+      <span class="up-level">${u.level}</span>
+      ${u.uploadedBy==='ai-generator'?'<span class="up-source">🤖 AI</span>':''}
+      <span class="up-text">${esc(u.text.length>80?u.text.slice(0,80)+'…':u.text)}</span>
+      <button class="btn-del" onclick="deleteUpload('${u.id}')">🗑️</button>
+    </div>`).join('');
+  }catch{}
+}
+
+async function deleteUpload(id){
+  if(!confirm('Delete this item?'))return;
+  try{await fetch(API+'/api/uploads/'+id,{method:'DELETE'});loadUploads();toast('Deleted!')}catch{}
+}
+
+/* ══════════════════════════ TEACHER ══════════════════════════ */
+async function loadTeacher(){
+  try{
+    const r=await fetch(API+'/api/learners');const d=await r.json();
+    const c=document.getElementById('teacher-content');
+    if(!d.learners?.length){c.innerHTML='<p style="color:var(--text-light)">No learner data yet. Start a reading session first.</p>';return}
+    let html=`<table class="teacher-table"><thead><tr>
+      <th>Learner</th><th>Gr.</th><th>#</th>
+      <th>🔤 Word</th><th>📝 Phrase</th><th>📃 Sent.</th><th>📖 Para.</th><th>🧠 Comp.</th><th>Rec.</th>
+    </tr></thead><tbody>`;
+    for(const l of d.learners){
+      const m=l.mastery||{};
+      html+=`<tr><td><strong>${esc(l.name)}</strong></td><td>${l.grade}</td><td>${l.totalAttempts}</td>`;
+      for(const lv of ['word','phrase','sentence','paragraph','comprehension']){
+        const pct=Math.round((m[lv]||0.5)*100);
+        const color=pct>=80?'var(--accent3)':pct>=60?'var(--accent2)':'var(--accent)';
+        html+=`<td><span class="mini-bar" style="width:${Math.max(4,pct/2)}px;background:${color}"></span>${pct}%</td>`;
+      }
+      html+=`<td style="color:var(--primary);font-weight:700;font-size:12px">${levelNames[l.recommendation]||l.recommendation}</td></tr>`;
+    }
+    html+='</tbody></table>';c.innerHTML=html;
+  }catch{document.getElementById('teacher-content').innerHTML='<p style="color:var(--accent)">Failed to load data.</p>'}
+}
+
+/* ══════════════════════════ INIT ══════════════════════════ */
+fetch(API+'/api/health').then(r=>r.json()).then(d=>console.log('Reading Buddy API:',d)).catch(()=>console.log('API not connected'));
+</script>
+</body>
+</html>
